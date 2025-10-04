@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Manager Pro</title>
+    <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-apexcharts"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #10b981;
+            --secondary-dark: #059669;
+            --danger: #ef4444;
+            --danger-dark: #dc2626;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #6b7280;
+            --muted: #9ca3af;
+            --border: #e5e7eb;
+            --card-bg: #ffffff;
+            --sidebar-bg: #1e293b;
+            --sidebar-hover: #334155;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        body {
+            background-color: #f3f4f6;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            color: white;
+            padding: 1.5rem 0;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-header {
+            padding: 0 1.5rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .logo i {
+            color: var(--primary);
+        }
+        
+        .nav-links {
+            padding: 1.5rem 0;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--sidebar-hover);
+            color: white;
+        }
+        
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .page-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background-color: var(--card-bg);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-title {
+            color: var(--gray);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .income-icon {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+        }
+        
+        .expense-icon {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        .balance-icon {
+            background-color: rgba(79, 70, 229, 0.1);
+            color: var(--primary);
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-change {
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .positive {
+            color: var(--secondary);
+        }
+        
+        .negative {
+            color: var(--danger);
+        }
+        
+        .chart-container {
+            background-color: var(--card-bg);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .transactions-section {
+            background-color: var(--card-bg);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: var(--danger-dark);
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        th {
+            color: var(--gray);
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+        
+        .category-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .food {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        
+        .transport {
+            background-color: rgba(79, 70, 229, 0.1);
+            color: var(--primary);
+        }
+        
+        .entertainment {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+        }
+        
+        .utilities {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .action-btn {
+            padding: 0.25rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .action-btn:hover {
+            background-color: var(--light);
+            color: var(--dark);
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        
+        .modal {
+            background-color: var(--card-bg);
+            border-radius: 0.75rem;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            background-color: white;
+        }
+        
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+        
+        .btn-secondary {
+            background-color: var(--light);
+            color: var(--dark);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--border);
+        }
+        
+        .auth-container {
+            max-width: 400px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: var(--card-bg);
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .auth-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .auth-subtitle {
+            color: var(--gray);
+        }
+        
+        .auth-footer {
+            margin-top: 1.5rem;
+            text-align: center;
+            color: var(--gray);
+        }
+        
+        .auth-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Backend simulation with localStorage for data persistence
+        const ExpenseManagerAPI = {
+            // Initialize with sample data if none exists
+            init() {
+                if (!localStorage.getItem('expenseUsers')) {
+                    localStorage.setItem('expenseUsers', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('expenseTransactions')) {
+                    const sampleData = [
+                        { id: 1, type: 'expense', amount: 85.00, category: 'food', description: 'Groceries', date: '2023-04-15' },
+                        { id: 2, type: 'expense', amount: 45.00, category: 'transport', description: 'Gasoline', date: '2023-04-14' },
+                        { id: 3, type: 'income', amount: 2500.00, category: 'salary', description: 'Monthly Salary', date: '2023-04-05' },
+                        { id: 4, type: 'expense', amount: 120.00, category: 'utilities', description: 'Electricity Bill', date: '2023-04-10' },
+                        { id: 5, type: 'expense', amount: 60.00, category: 'entertainment', description: 'Movie Tickets', date: '2023-04-12' }
+                    ];
+                    localStorage.setItem('expenseTransactions', JSON.stringify(sampleData));
+                }
+            },
+
+            // Authentication methods
+            register(userData) {
+                const users = JSON.parse(localStorage.getItem('expenseUsers'));
+                const existingUser = users.find(user => user.email === userData.email);
+                
+                if (existingUser) {
+                    return { success: false, message: 'User already exists' };
+                }
+                
+                const newUser = {
+                    id: Date.now(),
+                    ...userData,
+                    createdAt: new Date().toISOString()
+                };
+                
+                users.push(newUser);
+                localStorage.setItem('expenseUsers', JSON.stringify(users));
+                
+                return { success: true, user: newUser };
+            },
+
+            login(email, password) {
+                const users = JSON.parse(localStorage.getItem('expenseUsers'));
+                const user = users.find(user => user.email === email && user.password === password);
+                
+                if (!user) {
+                    return { success: false, message: 'Invalid email or password' };
+                }
+                
+                return { success: true, user };
+            },
+
+            // Transaction methods
+            getTransactions() {
+                return JSON.parse(localStorage.getItem('expenseTransactions') || '[]');
+            },
+
+            addTransaction(transaction) {
+                const transactions = this.getTransactions();
+                const newTransaction = {
+                    id: Date.now(),
+                    ...transaction,
+                    date: new Date().toISOString().split('T')[0]
+                };
+                
+                transactions.push(newTransaction);
+                localStorage.setItem('expenseTransactions', JSON.stringify(transactions));
+                
+                return { success: true, transaction: newTransaction };
+            },
+
+            updateTransaction(id, updates) {
+                const transactions = this.getTransactions();
+                const index = transactions.findIndex(t => t.id === id);
+                
+                if (index === -1) {
+                    return { success: false, message: 'Transaction not found' };
+                }
+                
+                transactions[index] = { ...transactions[index], ...updates };
+                localStorage.setItem('expenseTransactions', JSON.stringify(transactions));
+                
+                return { success: true, transaction: transactions[index] };
+            },
+
+            deleteTransaction(id) {
+                const transactions = this.getTransactions();
+                const filtered = transactions.filter(t => t.id !== id);
+                
+                localStorage.setItem('expenseTransactions', JSON.stringify(filtered));
+                
+                return { success: true };
+            }
+        };
+
+        // Initialize the API
+        ExpenseManagerAPI.init();
+
+        // React Components
+        const { useState, useEffect, useContext, createContext } = React;
+
+        // Create Auth Context
+        const AuthContext = createContext();
+
+        const AuthProvider = ({ children }) => {
+            const [user, setUser] = useState(null);
+            const [isLoading, setIsLoading] = useState(true);
+
+            useEffect(() => {
+                // Check if user is logged in (from localStorage)
+                const savedUser = localStorage.getItem('expenseCurrentUser');
+                if (savedUser) {
+                    setUser(JSON.parse(savedUser));
+                }
+                setIsLoading(false);
+            }, []);
+
+            const login = (email, password) => {
+                const result = ExpenseManagerAPI.login(email, password);
+                if (result.success) {
+                    setUser(result.user);
+                    localStorage.setItem('expenseCurrentUser', JSON.stringify(result.user));
+                }
+                return result;
+            };
+
+            const register = (userData) => {
+                const result = ExpenseManagerAPI.register(userData);
+                if (result.success) {
+                    setUser(result.user);
+                    localStorage.setItem('expenseCurrentUser', JSON.stringify(result.user));
+                }
+                return result;
+            };
+
+            const logout = () => {
+                setUser(null);
+                localStorage.removeItem('expenseCurrentUser');
+            };
+
+            return (
+                <AuthContext.Provider value={{ user, login, register, logout, isLoading }}>
+                    {children}
+                </AuthContext.Provider>
+            );
+        };
+
+        const useAuth = () => {
+            return useContext(AuthContext);
+        };
+
+        // Protected Route Component
+        const ProtectedRoute = ({ children }) => {
+            const { user, isLoading } = useAuth();
+            
+            if (isLoading) {
+                return <div>Loading...</div>;
+            }
+            
+            if (!user) {
+                return <LoginPage />;
+            }
+            
+            return children;
+        };
+
+        // Login Page Component
+        const LoginPage = () => {
+            const [isLogin, setIsLogin] = useState(true);
+            const [formData, setFormData] = useState({
+                name: '',
+                email: '',
+                password: ''
+            });
+            const [error, setError] = useState('');
+            const [success, setSuccess] = useState('');
+            
+            const { login, register } = useAuth();
+            
+            const handleChange = (e) => {
+                setFormData({
+                    ...formData,
+                    [e.target.name]: e.target.value
+                });
+            };
+            
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setError('');
+                setSuccess('');
+                
+                if (isLogin) {
+                    const result = login(formData.email, formData.password);
+                    if (!result.success) {
+                        setError(result.message);
+                    }
+                } else {
+                    if (!formData.name) {
+                        setError('Name is required');
+                        return;
+                    }
+                    
+                    const result = register(formData);
+                    if (!result.success) {
+                        setError(result.message);
+                    } else {
+                        setSuccess('Account created successfully!');
+                        setTimeout(() => setIsLogin(true), 1500);
+                    }
+                }
+            };
+            
+            return (
+                <div className="auth-container">
+                    <div className="auth-header">
+                        <h1 className="auth-title">
+                            <i className="fas fa-wallet"></i> Expense Manager Pro
+                        </h1>
+                        <p className="auth-subtitle">
+                            {isLogin ? 'Sign in to your account' : 'Create a new account'}
+                        </p>
+                    </div>
+                    
+                    {error && <div style={{color: 'var(--danger)', marginBottom: '1rem'}}>{error}</div>}
+                    {success && <div style={{color: 'var(--secondary)', marginBottom: '1rem'}}>{success}</div>}
+                    
+                    <form onSubmit={handleSubmit}>
+                        {!isLogin && (
+                            <div className="form-group">
+                                <label className="form-label">Full Name</label>
+                                <input
+                                    type="text"
+                                    name="name"
+                                    className="form-control"
+                                    value={formData.name}
+                                    onChange={handleChange}
+                                    required
+                                />
+                            </div>
+                        )}
+                        
+                        <div className="form-group">
+                            <label className="form-label">Email Address</label>
+                            <input
+                                type="email"
+                                name="email"
+                                className="form-control"
+                                value={formData.email}
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
+                        
+                        <div className="form-group">
+                            <label className="form-label">Password</label>
+                            <input
+                                type="password"
+                                name="password"
+                                className="form-control"
+                                value={formData.password}
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
+                        
+                        <button type="submit" className="btn btn-primary" style={{width: '100%'}}>
+                            {isLogin ? 'Sign In' : 'Create Account'}
+                        </button>
+                    </form>
+                    
+                    <div className="auth-footer">
+                        <p>
+                            {isLogin ? "Don't have an account? " : "Already have an account? "}
+                            <a href="#" className="auth-link" onClick={(e) => {
+                                e.preventDefault();
+                                setIsLogin(!isLogin);
+                                setError('');
+                                setSuccess('');
+                            }}>
+                                {isLogin ? 'Sign up' : 'Sign in'}
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            );
+        };
+
+        // Dashboard Component
+        const Dashboard = () => {
+            const [transactions, setTransactions] = useState([]);
+            const [showModal, setShowModal] = useState(false);
+            const [editingTransaction, setEditingTransaction] = useState(null);
+            
+            useEffect(() => {
+                loadTransactions();
+            }, []);
+            
+            const loadTransactions = () => {
+                const data = ExpenseManagerAPI.getTransactions();
+                setTransactions(data);
+            };
+            
+            const handleDelete = (id) => {
+                if (window.confirm('Are you sure you want to delete this transaction?')) {
+                    ExpenseManagerAPI.deleteTransaction(id);
+                    loadTransactions();
+                }
+            };
+            
+            const handleEdit = (transaction) => {
+                setEditingTransaction(transaction);
+                setShowModal(true);
+            };
+            
+            const totalIncome = transactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+                
+            const totalExpenses = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+                
+            const balance = totalIncome - totalExpenses;
+            
+            // Prepare data for charts
+            const expenseCategories = {
+                food: 0,
+                transport: 0,
+                entertainment: 0,
+                utilities: 0,
+                other: 0
+            };
+            
+            transactions
+                .filter(t => t.type === 'expense')
+                .forEach(t => {
+                    expenseCategories[t.category] = (expenseCategories[t.category] || 0) + parseFloat(t.amount);
+                });
+            
+            const chartOptions = {
+                series: Object.values(expenseCategories),
+                labels: Object.keys(expenseCategories).map(cat => 
+                    cat.charAt(0).toUpperCase() + cat.slice(1)
+                ),
+                colors: ['#F59E0B', '#4F46E5', '#10B981', '#EF4444', '#6B7280'],
+                chart: {
+                    type: 'donut',
+                },
+                responsive: [{
+                    breakpoint: 480,
+                    options: {
+                        chart: {
+                            width: 200
+                        },
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }]
+            };
+            
+            return (
+                <div className="app-container">
+                    <div className="sidebar">
+                        <div className="sidebar-header">
+                            <div className="logo">
+                                <i className="fas fa-wallet"></i>
+                                <span>ExpensePro</span>
+                            </div>
+                        </div>
+                        
+                        <div className="nav-links">
+                            <a href="#" className="nav-link active">
+                                <i className="fas fa-home"></i>
+                                <span>Dashboard</span>
+                            </a>
+                            <a href="#" className="nav-link">
+                                <i className="fas fa-chart-pie"></i>
+                                <span>Reports</span>
+                            </a>
+                            <a href="#" className="nav-link">
+                                <i className="fas fa-cog"></i>
+                                <span>Settings</span>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div className="main-content">
+                        <div className="header">
+                            <h1 className="page-title">Dashboard</h1>
+                            <div className="user-menu">
+                                <div className="user-avatar">JD</div>
+                            </div>
+                        </div>
+                        
+                        <div className="stats-grid">
+                            <div className="stat-card">
+                                <div className="stat-header">
+                                    <div className="stat-title">TOTAL INCOME</div>
+                                    <div className="stat-icon income-icon">
+                                        <i className="fas fa-dollar-sign"></i>
+                                    </div>
+                                </div>
+                                <div className="stat-value">${totalIncome.toFixed(2)}</div>
+                                <div className="stat-change positive">
+                                    <i className="fas fa-arrow-up"></i>
+                                    <span>2.5% from last month</span>
+                                </div>
+                            </div>
+                            
+                            <div className="stat-card">
+                                <div className="stat-header">
+                                    <div className="stat-title">TOTAL EXPENSES</div>
+                                    <div className="stat-icon expense-icon">
+                                        <i className="fas fa-money-bill"></i>
+                                    </div>
+                                </div>
+                                <div className="stat-value">${totalExpenses.toFixed(2)}</div>
+                                <div className="stat-change negative">
+                                    <i className="fas fa-arrow-down"></i>
+                                    <span>1.2% from last month</span>
+                                </div>
+                            </div>
+                            
+                            <div className="stat-card">
+                                <div className="stat-header">
+                                    <div className="stat-title">BALANCE</div>
+                                    <div className="stat-icon balance-icon">
+                                        <i className="fas fa-wallet"></i>
+                                    </div>
+                                </div>
+                                <div className="stat-value">${balance.toFixed(2)}</div>
+                                <div className="stat-change positive">
+                                    <i className="fas fa-arrow-up"></i>
+                                    <span>5.7% from last month</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div className="chart-container">
+                            <h2 className="chart-title">Expense Distribution</h2>
+                            <div id="chart">
+                                {/* In a real app, we would use react-apexcharts here */}
+                                <div style={{ 
+                                    height: '300px', 
+                                    display: 'flex', 
+                                    alignItems: 'center', 
+                                    justifyContent: 'center',
+                                    backgroundColor: '#f8fafc',
+                                    borderRadius: '0.5rem'
+                                }}>
+                                    <div style={{ textAlign: 'center' }}>
+                                        <i className="fas fa-chart-pie" style={{ fontSize: '3rem', color: '#cbd5e1', marginBottom: '1rem' }}></i>
+                                        <p style={{ color: '#64748b' }}>Expense breakdown visualization</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div className="transactions-section">
+                            <div className="section-header">
+                                <h2 className="section-title">Recent Transactions</h2>
+                                <button 
+                                    className="btn btn-primary"
+                                    onClick={() => {
+                                        setEditingTransaction(null);
+                                        setShowModal(true);
+                                    }}
+                                >
+                                    <i className="fas fa-plus"></i> Add Transaction
+                                </button>
+                            </div>
+                            
+                            <div className="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Description</th>
+                                            <th>Category</th>
+                                            <th>Date</th>
+                                            <th>Amount</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {transactions.map(transaction => (
+                                            <tr key={transaction.id}>
+                                                <td>{transaction.description}</td>
+                                                <td>
+                                                    <span className={`category-badge ${transaction.category}`}>
+                                                        {transaction.category}
+                                                    </span>
+                                                </td>
+                                                <td>{transaction.date}</td>
+                                                <td style={{ 
+                                                    color: transaction.type === 'income' ? 'var(--secondary)' : 'var(--danger)',
+                                                    fontWeight: '600'
+                                                }}>
+                                                    {transaction.type === 'income' ? '+' : '-'}${transaction.amount}
+                                                </td>
+                                                <td>
+                                                    <div className="actions">
+                                                        <button 
+                                                            className="action-btn"
+                                                            onClick={() => handleEdit(transaction)}
+                                                        >
+                                                            <i className="fas fa-edit"></i>
+                                                        </button>
+                                                        <button 
+                                                            className="action-btn"
+                                                            onClick={() => handleDelete(transaction.id)}
+                                                        >
+                                                            <i className="fas fa-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {showModal && (
+                        <TransactionModal 
+                            transaction={editingTransaction}
+                            onClose={() => {
+                                setShowModal(false);
+                                setEditingTransaction(null);
+                            }}
+                            onSave={() => {
+                                setShowModal(false);
+                                setEditingTransaction(null);
+                                loadTransactions();
+                            }}
+                        />
+                    )}
+                </div>
+            );
+        };
+
+        // Transaction Modal Component
+        const TransactionModal = ({ transaction, onClose, onSave }) => {
+            const isEditing = !!transaction;
+            const [formData, setFormData] = useState({
+                type: isEditing ? transaction.type : 'expense',
+                amount: isEditing ? transaction.amount : '',
+                category: isEditing ? transaction.category : 'food',
+                description: isEditing ? transaction.description : '',
+                date: isEditing ? transaction.date : new Date().toISOString().split('T')[0]
+            });
+            
+            const handleChange = (e) => {
+                setFormData({
+                    ...formData,
+                    [e.target.name]: e.target.value
+                });
+            };
+            
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                
+                if (isEditing) {
+                    ExpenseManagerAPI.updateTransaction(transaction.id, formData);
+                } else {
+                    ExpenseManagerAPI.addTransaction(formData);
+                }
+                
+                onSave();
+            };
+            
+            return (
+                <div className="modal-overlay">
+                    <div className="modal">
+                        <div className="modal-header">
+                            <h2 className="modal-title">
+                                {isEditing ? 'Edit Transaction' : 'Add New Transaction'}
+                            </h2>
+                            <button className="close-btn" onClick={onClose}>
+                                <i className="fas fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <form onSubmit={handleSubmit}>
+                            <div className="modal-body">
+                                <div className="form-group">
+                                    <label className="form-label">Type</label>
+                                    <select 
+                                        name="type" 
+                                        className="form-select"
+                                        value={formData.type}
+                                        onChange={handleChange}
+                                    >
+                                        <option value="income">Income</option>
+                                        <option value="expense">Expense</option>
+                                    </select>
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label className="form-label">Amount</label>
+                                    <input
+                                        type="number"
+                                        name="amount"
+                                        className="form-control"
+                                        value={formData.amount}
+                                        onChange={handleChange}
+                                        step="0.01"
+                                        min="0"
+                                        required
+                                    />
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label className="form-label">Category</label>
+                                    <select 
+                                        name="category" 
+                                        className="form-select"
+                                        value={formData.category}
+                                        onChange={handleChange}
+                                    >
+                                        <option value="food">Food</option>
+                                        <option value="transport">Transport</option>
+                                        <option value="entertainment">Entertainment</option>
+                                        <option value="utilities">Utilities</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label className="form-label">Description</label>
+                                    <input
+                                        type="text"
+                                        name="description"
+                                        className="form-control"
+                                        value={formData.description}
+                                        onChange={handleChange}
+                                        required
+                                    />
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label className="form-label">Date</label>
+                                    <input
+                                        type="date"
+                                        name="date"
+                                        className="form-control"
+                                        value={formData.date}
+                                        onChange={handleChange}
+                                        required
+                                    />
+                                </div>
+                            </div>
+                            
+                            <div className="modal-footer">
+                                <button type="button" className="btn btn-secondary" onClick={onClose}>
+                                    Cancel
+                                </button>
+                                <button type="submit" className="btn btn-primary">
+                                    {isEditing ? 'Update' : 'Add'} Transaction
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        // Main App Component
+        const App = () => {
+            const { user, isLoading } = useAuth();
+            
+            if (isLoading) {
+                return <div>Loading...</div>;
+            }
+            
+            return (
+                <ProtectedRoute>
+                    <Dashboard />
+                </ProtectedRoute>
+            );
+        };
+
+        // Render the app
+        ReactDOM.render(
+            <AuthProvider>
+                <App />
+            </AuthProvider>,
+            document.getElementById('root')
+        );
+    </script>
+</body>
+</html>
